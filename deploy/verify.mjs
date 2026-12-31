@@ -17,4 +17,13 @@ const O = { Origin: 'https://matibd.netlify.app' };
 for (const [f, b, want] of [['account', { action: 'x' }, 'bad_request'], ['pay', { action: 'start', order_id: 'none' }, 'not_found'], ['receipt', {}, 'unauthorized'], ['passkey', { action: 'start' }, 'login_required'], ['scan', {}, 'login_required'], ['push', {}, 'not_allowed'], ['seal', {}, 'not_allowed'], ['search', { q: '' }, null], ['assist', { talk: [] }, 'bad_request']]) {
   r = await fetch(`${U}/functions/v1/mati-${f}`, { method: 'POST', body: JSON.stringify(b), headers: { ...h, ...O } }); const j = await r.json().catch(() => null);
   say('function ' + f, (want === null ? r.ok : j?.error === want) && r.headers.get('access-control-allow-origin') === O.Origin, r.status + ' ' + (j?.error ?? '')); }
+// What does the other app's trigger do when a MATI account is made? Tried for real, then always rolled back by the final "raise".
+const t = await fetch(`https://api.supabase.com/v1/projects/${REF}/database/query`, { method: 'POST', headers: { Authorization: `Bearer ${T}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ query: `do $x$ declare r record; a bigint := 0; b bigint := 0; n bigint; begin
+  for r in select tablename t from pg_tables where schemaname = 'public' loop execute format('select count(*) from public.%I', r.t) into n; a := a + n; end loop;
+  begin insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at) values ('00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated', 'probe-rollback@mati.mindmaxgroup.com', '{"app":"mati"}', '{}', now(), now());
+  exception when others then raise exception 'PROBE blocked %', sqlstate; end;
+  for r in select tablename t from pg_tables where schemaname = 'public' loop execute format('select count(*) from public.%I', r.t) into n; b := b + n; end loop;
+  raise exception 'PROBE rows %', b - a; end $x$` }) }).then((x) => x.text());
+console.log('new MATI account and the other app: ' + (t.match(/PROBE (blocked \w+|rows -?\d+)/)?.[1] ?? 'unknown'));
+const left = await api('POST', '/database/query', { query: `select count(*)::int n from auth.users where email like 'probe-rollback@%'` }); say('nothing left of that try', left[0].n === 0, left[0].n);
 console.log(bad ? `VERIFY: ${bad} BAD` : 'VERIFY: ALL OK'); process.exit(bad ? 1 : 0);
