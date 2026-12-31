@@ -4,7 +4,7 @@ name: Deploy server
 on:
   push: { branches: [mati-in-chakri] }
   workflow_dispatch:
-    inputs: { mode: { type: choice, options: [check, deploy, verify], default: check, description: 'check changes nothing' } }
+    inputs: { mode: { type: choice, options: [check, deploy, verify, mail], default: check, description: 'check changes nothing' } }
 permissions: { contents: read }
 concurrency: { group: server }
 jobs:
@@ -28,7 +28,7 @@ jobs:
           SSLCZ_STORE_PASSWORD: ${{ secrets.SSLCZ_STORE_PASSWORD }}
           SSLCZ_LIVE: ${{ secrets.SSLCZ_LIVE }}
           MODE: ${{ inputs.mode || 'check' }}
-        if: inputs.mode != 'verify'
+        if: inputs.mode != 'verify' && inputs.mode != 'mail'
         run: node deploy/deploy.mjs "$MODE"
       - if: inputs.mode == 'deploy'
         name: Functions
@@ -36,3 +36,7 @@ jobs:
       - if: inputs.mode == 'deploy' || inputs.mode == 'verify'
         name: Look at the result
         run: node deploy/verify.mjs
+      - if: inputs.mode == 'mail'
+        name: Resend domain and its DNS
+        env: { RESEND_API_KEY: '${{ secrets.RESEND_API_KEY }}', NETLIFY_AUTH_TOKEN: '${{ secrets.NETLIFY_AUTH_TOKEN }}' }
+        run: node deploy/mail.mjs
