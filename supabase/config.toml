@@ -1,0 +1,22 @@
+project_id = "mati"
+[auth]
+enable_signup = false
+minimum_password_length = 8
+[functions.account]
+verify_jwt = false
+[functions.pay]
+verify_jwt = false
+[functions.receipt]
+verify_jwt = false
+[functions.search]
+verify_jwt = false
+[functions.passkey]
+verify_jwt = false
+[functions.scan]
+verify_jwt = false
+[functions.assist]
+verify_jwt = false
+[functions.push]
+verify_jwt = false
+[functions.seal]
+verify_jwt = false
