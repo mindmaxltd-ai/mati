@@ -17,6 +17,10 @@ const O = { Origin: 'https://mati.mindmaxgroup.com' };
 for (const [f, b, want] of [['account', { action: 'x' }, 'bad_request'], ['pay', { action: 'start', order_id: 'none' }, 'not_found'], ['receipt', {}, 'unauthorized'], ['passkey', { action: 'start' }, 'login_required'], ['scan', {}, 'login_required'], ['push', {}, 'not_allowed'], ['seal', {}, 'not_allowed'], ['search', { q: '' }, null], ['assist', { talk: [] }, 'bad_request']]) {
   r = await fetch(`${U}/functions/v1/mati-${f}`, { method: 'POST', body: JSON.stringify(b), headers: { ...h, ...O } }); const j = await r.json().catch(() => null);
   say('function ' + f, (want === null ? r.ok : j?.error === want) && r.headers.get('access-control-allow-origin') === O.Origin, r.status + ' ' + (j?.error ?? '')); }
+// One code e-mail to Resend's own test address: nobody receives it, but it proves key, sender and domain together.
+if ((await api('GET', '/secrets')).some((x) => x.name === 'MATI_RESEND_API_KEY')) { await new Promise((z) => setTimeout(z, 8000));
+  r = await fetch(`${U}/functions/v1/mati-account`, { method: 'POST', body: JSON.stringify({ action: 'code', purpose: 'signup', phone: 'delivered@resend.dev' }), headers: { ...h, ...O } }); const j = await r.json().catch(() => null); say('code by e-mail', r.ok && j?.ok, r.status + ' ' + (j?.error ?? '')); }
+else console.log('code by e-mail: no RESEND_API_KEY yet');
 // What does the other app's trigger do when a MATI account is made? Tried for real, then always rolled back by the final "raise".
 const t = await fetch(`https://api.supabase.com/v1/projects/${REF}/database/query`, { method: 'POST', headers: { Authorization: `Bearer ${T}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ query: `do $x$ declare r record; a bigint := 0; b bigint := 0; n bigint; begin
   for r in select tablename t from pg_tables where schemaname = 'public' loop execute format('select count(*) from public.%I', r.t) into n; a := a + n; end loop;
