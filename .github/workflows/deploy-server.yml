@@ -31,7 +31,7 @@ jobs:
         run: node deploy/deploy.mjs "$MODE"
       - if: inputs.mode == 'deploy'
         name: Functions
-        run: npx -y supabase@latest functions deploy --project-ref "$REF" --no-verify-jwt --use-api
+        run: npx -y supabase@latest functions deploy --project-ref "$REF" --no-verify-jwt --use-api --yes
       - if: inputs.mode == 'deploy'
         name: Look at the result
         run: node deploy/verify.mjs
