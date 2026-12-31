@@ -13,7 +13,7 @@ const fns = (await api('GET', '/functions')).filter((f) => f.slug.startsWith('ma
 const h = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
 let r; for (let i = 0; i < 6; i++) { r = await fetch(U + '/rest/v1/rpc/m_public', { method: 'POST', body: '{}', headers: { ...h, 'Content-Profile': 'mati' } }); if (r.ok) break; await new Promise((z) => setTimeout(z, 5000)); } say('app can read public settings', r.ok, r.status);
 r = await fetch(U + '/rest/v1/profiles?select=id&limit=1', { headers: { ...h, 'Accept-Profile': 'mati' } }); say('nobody can read MATI tables directly', !r.ok, r.status);
-const O = { Origin: 'https://matibd.netlify.app' };
+const O = { Origin: 'https://mati.mindmaxgroup.com' };
 for (const [f, b, want] of [['account', { action: 'x' }, 'bad_request'], ['pay', { action: 'start', order_id: 'none' }, 'not_found'], ['receipt', {}, 'unauthorized'], ['passkey', { action: 'start' }, 'login_required'], ['scan', {}, 'login_required'], ['push', {}, 'not_allowed'], ['seal', {}, 'not_allowed'], ['search', { q: '' }, null], ['assist', { talk: [] }, 'bad_request']]) {
   r = await fetch(`${U}/functions/v1/mati-${f}`, { method: 'POST', body: JSON.stringify(b), headers: { ...h, ...O } }); const j = await r.json().catch(() => null);
   say('function ' + f, (want === null ? r.ok : j?.error === want) && r.headers.get('access-control-allow-origin') === O.Origin, r.status + ' ' + (j?.error ?? '')); }

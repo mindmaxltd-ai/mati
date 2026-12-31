@@ -15,12 +15,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Database, secrets, API
         env:
-          APP_URL: ${{ vars.APP_URL || 'https://matibd.netlify.app' }}
+          APP_URL: 'https://mati.mindmaxgroup.com,https://matibd.netlify.app'   # the first one is the real address
           SMS_API_KEY: ${{ secrets.SMS_API_KEY }}
           MINDMAX_SITE_KEY: ${{ secrets.MINDMAX_SITE_KEY }}
           RECEIPT_SECRET: ${{ secrets.RECEIPT_SECRET }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          RESEND_FROM: ${{ secrets.RESEND_FROM }}
+          RESEND_FROM: ${{ secrets.RESEND_FROM || 'MATI <no-reply@mati.mindmaxgroup.com>' }}
           EMBED_API_KEY: ${{ secrets.EMBED_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
