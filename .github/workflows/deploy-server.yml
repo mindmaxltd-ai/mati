@@ -4,7 +4,7 @@ name: Deploy server
 on:
   push: { branches: [mati-in-chakri] }
   workflow_dispatch:
-    inputs: { mode: { type: choice, options: [check, deploy, verify, mail], default: check, description: 'check changes nothing' } }
+    inputs: { mode: { type: choice, options: [check, deploy, verify, mail, e2e], default: check, description: 'check changes nothing' } }
 permissions: { contents: read }
 concurrency: { group: server }
 jobs:
@@ -28,7 +28,7 @@ jobs:
           SSLCZ_STORE_PASSWORD: ${{ secrets.SSLCZ_STORE_PASSWORD }}
           SSLCZ_LIVE: ${{ secrets.SSLCZ_LIVE }}
           MODE: ${{ inputs.mode || 'check' }}
-        if: inputs.mode != 'verify' && inputs.mode != 'mail'
+        if: inputs.mode != 'verify' && inputs.mode != 'mail' && inputs.mode != 'e2e'
         run: node deploy/deploy.mjs "$MODE"
       - if: inputs.mode == 'deploy'
         name: Functions
@@ -40,3 +40,6 @@ jobs:
         name: Resend domain and its DNS
         env: { RESEND_API_KEY: '${{ secrets.RESEND_API_KEY }}', NETLIFY_AUTH_TOKEN: '${{ secrets.NETLIFY_AUTH_TOKEN }}' }
         run: node deploy/mail.mjs
+      - if: inputs.mode == 'e2e'
+        name: The whole way in, with a throw-away account
+        run: node deploy/e2e.mjs

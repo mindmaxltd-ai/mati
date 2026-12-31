@@ -325,7 +325,7 @@ window.DemoApi = (() => {
         else { D.allocs = D.allocs.filter(x => { if (x.p === p.id) D.inv.find(i => i.id === x.i).used -= x.amount; return x.p !== p.id; }); p.status = 'request'; p.note = a.p_ref; } }
       else if (a.p_ok) { post('payout', 'out:' + o.id, [['payable', 0, -o.amount], ['trust', 0, -o.amount]]); tell(o.user, `${tk(o.amount)} পাঠানো হয়েছে। রেফ: ${a.p_ref}`, `${tk(o.amount)} sent. Ref: ${a.p_ref}`); }
       else { post('payout_back', 'out:' + o.id, [['payable', 0, -o.amount], ['wallet', o.user, o.amount]]); tell(o.user, `${tk(o.amount)} পাঠানো যায়নি, ওয়ালেটে ফিরেছে।`, `${tk(o.amount)} is back in your wallet.`); } },
-    m_role() { need('superadmin'); die('preview_only'); }, m_union_open() { need('superadmin'); die('preview_only'); },
+    m_role() { need('superadmin'); die('preview_only'); }, m_union_open() { need('superadmin'); die('preview_only'); }, m_open_area() { need('superadmin'); die('preview_only'); },
     m_set(a) { need('superadmin'); if (a.p_key === 'shares' && sum(Object.values(a.p_value)) !== 1e4) die('shares_must_be_100'); D.settings[a.p_key] = a.p_value; },
     m_find: a => { need('superadmin'); return D.users.filter(u => u.phone.startsWith(a.p_q.replace(/\D/g, ''))).map(u => ({ ...u, union_id: U })); }, m_suspend() { die('preview_only'); },
   };
