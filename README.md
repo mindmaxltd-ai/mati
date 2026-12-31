@@ -5,12 +5,15 @@ Profit-sharing platform for village enterprises, built from the working paper *M
 | Folder | What it is |
 | --- | --- |
 | `web/` | The app (Bangla/English PWA, no build step). With empty `config.js` it runs as an on-device preview. |
-| `supabase/migrations/` | Database: tables, all money rules, 4,537 unions, daily job |
+| `db/migrations/` | Database: tables, all money rules, 4,537 unions, daily job |
 | `supabase/functions/` | `account` (code by SMS or e-mail), `pay` (EPS through MindMax Pay, optional SSLCommerz, customer bills), `receipt` (Collector SMS matching), `search` (pgvector), `passkey`, `push` (Web Push), `assist` (মাটি AI, OpenAI), `scan` (reads a challan photo with the Claude API; returns a draft only) (fingerprint/face) |
-| `supabase/tests/` | Money tests on plain PostgreSQL: `supabase/tests/run.sh` |
+| `db/tests/` | Money tests on plain PostgreSQL: `db/tests/run.sh` |
 | `.github/workflows/` | Tests, server deploy, web deploy, Android test APK |
 
 Setup steps in Bangla: [SETUP_BN.md](SETUP_BN.md)
+
+## Shared Supabase project
+MATI lives in ChakriBD's project but apart from it: schemas `mati` and `mati_private`, functions/buckets/jobs `mati-…`, secrets `MATI_…`, and its own sign-in addresses. Deploy only with `deploy/deploy.mjs` (Actions → Deploy server). Never run `supabase db push` or `supabase config push` from here.
 
 ## Rules worth knowing
 - Money is stored in poisha. Every movement is double entry and hash-chained per union; the ledger cannot be edited or deleted.

@@ -1,5 +1,5 @@
 // The app opens without a connection; money always needs the server.
-const V = 'mati-v8', FILES = ['./', 'style.css', 'config.js', 'api.js', 'demo.js', 'help.js', 'app.js', 'vendor/qrcode.js', 'vendor/anek-bn.woff2', 'vendor/anek-lat.woff2', 'logo.webp', 'emblem.png', 'vendor/leaflet.js', 'vendor/leaflet.css', 'icon-192.png', 'manifest.webmanifest'];
+const V = 'mati-v9', FILES = ['./', 'style.css', 'config.js', 'api.js', 'demo.js', 'help.js', 'app.js', 'vendor/qrcode.js', 'vendor/anek-bn.woff2', 'vendor/anek-lat.woff2', 'logo.webp', 'emblem.png', 'vendor/leaflet.js', 'vendor/leaflet.css', 'icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

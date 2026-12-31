@@ -1,22 +1,20 @@
+# Never run `supabase config push` or `supabase db push` from this repo: the project is shared with another app.
 project_id = "mati"
-[auth]
-enable_signup = false
-minimum_password_length = 8
-[functions.account]
+[functions.mati-account]
 verify_jwt = false
-[functions.pay]
+[functions.mati-pay]
 verify_jwt = false
-[functions.receipt]
+[functions.mati-receipt]
 verify_jwt = false
-[functions.search]
+[functions.mati-search]
 verify_jwt = false
-[functions.passkey]
+[functions.mati-passkey]
 verify_jwt = false
-[functions.scan]
+[functions.mati-scan]
 verify_jwt = false
-[functions.assist]
+[functions.mati-assist]
 verify_jwt = false
-[functions.push]
+[functions.mati-push]
 verify_jwt = false
-[functions.seal]
+[functions.mati-seal]
 verify_jwt = false

@@ -1,5 +1,6 @@
 // Shared by all functions. Uses only fetch, so there is nothing to install.
-export const env = (k: string, d = '') => Deno.env.get(k) ?? d;
+// This project is shared with another app, so MATI's own secrets all start with MATI_ and its database lives in the schema "mati".
+export const env = (k: string, d = '') => Deno.env.get(k.startsWith('SUPABASE_') ? k : 'MATI_' + k) ?? d;
 const allowed = () => env('APP_URL').split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean);
 export const cors = (req: Request) => {
   const o = req.headers.get('origin') ?? '';
@@ -13,7 +14,7 @@ export const appUrl = () => allowed()[0];
 export async function rpc(fn: string, args: Record<string, unknown>) {
   const key = env('SUPABASE_SERVICE_ROLE_KEY');
   const r = await fetch(`${env('SUPABASE_URL')}/rest/v1/rpc/${fn}`, { method: 'POST', body: JSON.stringify(args),
-    headers: { 'Content-Type': 'application/json', apikey: key, Authorization: `Bearer ${key}` } });
+    headers: { 'Content-Type': 'application/json', 'Content-Profile': 'mati', apikey: key, Authorization: `Bearer ${key}` } });
   const j = await r.json().catch(() => null);
   if (!r.ok) throw new Fail(j?.message ?? 'server_error');
   return j;
@@ -34,6 +35,12 @@ export async function caller(req: Request): Promise<string> {
   const j = await r.json().catch(() => null);
   if (!r.ok || !j?.id) throw new Fail('login_required', 401);
   return j.id;
+}
+/** The address MATI signs in with. Never the person's real e-mail: the other app may already have an account under it. Same rule in web/api.js. */
+export async function authMail(p: string) {
+  const at = '@mati.mindmaxgroup.com'; if (!p.includes('@')) return p + at;
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(p)));
+  return 'e' + [...h].slice(0, 20).map((x) => x.toString(16).padStart(2, '0')).join('') + at;
 }
 export async function same(a: string, b: string) {   // constant time
   const h = async (s: string) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));

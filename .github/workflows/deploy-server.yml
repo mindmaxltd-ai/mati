@@ -1,0 +1,36 @@
+# MATI → the Supabase project it shares with ChakriBD (see deploy/deploy.mjs). A push to the branch mati-in-chakri only looks.
+# To put things on the server: Actions → Deploy server → Run workflow → "deploy".
+name: Deploy server
+on:
+  push: { branches: [mati-in-chakri] }
+  workflow_dispatch:
+    inputs: { mode: { type: choice, options: [check, deploy], default: check, description: 'check changes nothing' } }
+permissions: { contents: read }
+concurrency: { group: server }
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    env: { REF: hqubhtkodthykwwrawii, SUPABASE_ACCESS_TOKEN: '${{ secrets.SUPABASE_ACCESS_TOKEN }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Database, secrets, API
+        env:
+          APP_URL: ${{ vars.APP_URL || 'https://matibd.netlify.app' }}
+          SMS_API_KEY: ${{ secrets.SMS_API_KEY }}
+          MINDMAX_SITE_KEY: ${{ secrets.MINDMAX_SITE_KEY }}
+          RECEIPT_SECRET: ${{ secrets.RECEIPT_SECRET }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_FROM: ${{ secrets.RESEND_FROM }}
+          EMBED_API_KEY: ${{ secrets.EMBED_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SSLCZ_STORE_ID: ${{ secrets.SSLCZ_STORE_ID }}
+          SSLCZ_STORE_PASSWORD: ${{ secrets.SSLCZ_STORE_PASSWORD }}
+          SSLCZ_LIVE: ${{ secrets.SSLCZ_LIVE }}
+          MODE: ${{ inputs.mode || 'check' }}
+        run: node deploy/deploy.mjs "$MODE"
+      - if: inputs.mode == 'deploy'
+        uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - if: inputs.mode == 'deploy'
+        run: supabase functions deploy --project-ref "$REF" --no-verify-jwt --use-api

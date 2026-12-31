@@ -1,0 +1,23 @@
+# Builds a test APK. Actions → Android app → Run workflow → download "mati-apk".
+name: Android app
+on: workflow_dispatch
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: |
+          mkdir app && cd app && npm init -y >/dev/null
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/assets@3
+          cp -r ../web www && mkdir assets && cp ../web/icon-mask.png assets/logo.png
+          npx cap init MATI com.mindmaxgroup.mati --web-dir www
+          npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor "#ffffff" --splashBackgroundColor "#ffffff" || true
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.CAMERA"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/></manifest>#' android/app/src/main/AndroidManifest.xml
+          npx cap sync android && cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: mati-apk, path: app/android/app/build/outputs/apk/debug/app-debug.apk }
