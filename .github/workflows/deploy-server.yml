@@ -30,7 +30,8 @@ jobs:
           MODE: ${{ inputs.mode || 'check' }}
         run: node deploy/deploy.mjs "$MODE"
       - if: inputs.mode == 'deploy'
-        uses: supabase/setup-cli@v1
-        with: { version: latest }
+        name: Functions
+        run: npx -y supabase@latest functions deploy --project-ref "$REF" --no-verify-jwt --use-api
       - if: inputs.mode == 'deploy'
-        run: supabase functions deploy --project-ref "$REF" --no-verify-jwt --use-api
+        name: Look at the result
+        run: node deploy/verify.mjs
